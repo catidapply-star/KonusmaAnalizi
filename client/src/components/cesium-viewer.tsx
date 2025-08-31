@@ -55,7 +55,7 @@ export function CesiumViewer({ width, height, isLoading, isRecording, coordinate
   }, [width, height]);
 
   return (
-    <ErrorBoundary FallbackComponent={ErrorFallback}>
+    <ErrorBoundary>
       <Card className="shadow-lg h-full min-h-[600px]">
       {/* Viewer Header */}
       <div className="flex items-center justify-between p-4 border-b border-border">
