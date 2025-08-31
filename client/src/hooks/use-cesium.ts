@@ -77,24 +77,29 @@ export function useCesium(): CesiumHook {
         fullscreenButton: false,
         terrainProvider: token 
           ? await Cesium.createWorldTerrainAsync() 
-          : new Cesium.EllipsoidTerrainProvider(),
-        imageryProvider: new Cesium.OpenStreetMapImageryProvider({ 
+          : new Cesium.EllipsoidTerrainProvider()
+      });
+
+      // Set imagery provider after creation
+      cesiumViewer.imageryLayers.removeAll();
+      cesiumViewer.imageryLayers.addImageryProvider(
+        new Cesium.OpenStreetMapImageryProvider({ 
           url: 'https://tile.openstreetmap.org/' 
         })
-      });
+      );
 
       cesiumViewer.scene.globe.depthTestAgainstTerrain = true;
       cesiumViewer.scene.globe.enableLighting = false;
       
       // Hide Cesium UI elements
       if (cesiumViewer.cesiumWidget && cesiumViewer.cesiumWidget.creditContainer) {
-        cesiumViewer.cesiumWidget.creditContainer.style.display = 'none';
+        (cesiumViewer.cesiumWidget.creditContainer as HTMLElement).style.display = 'none';
       }
 
-      // Remove toolbar
-      const toolbar = cesiumViewer.toolbar;
+      // Remove toolbar elements
+      const toolbar = (cesiumViewer as any).toolbar;
       if (toolbar) {
-        toolbar.style.display = 'none';
+        (toolbar as HTMLElement).style.display = 'none';
       }
 
       // Set initial view to Istanbul

@@ -42,7 +42,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           return res.status(400).json({ error: 'file is required' });
         }
 
-        const inputPath = file.filepath || file.path;
+        const inputPath = file.filepath;
         const outPath = path.join(uploadDir, `out-${Date.now()}.mp4`);
 
         console.log('Input file:', inputPath);
