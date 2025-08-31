@@ -20,6 +20,17 @@ export function useCesium(): CesiumHook {
     
     loadingRef.current = true;
 
+    // Cleanup any existing viewer
+    if (viewerRef.current) {
+      try {
+        viewerRef.current.destroy();
+      } catch (e) {
+        console.warn('Error destroying existing viewer:', e);
+      }
+      viewerRef.current = null;
+      setViewer(null);
+    }
+
     try {
       setIsLoading(true);
       setError(null);
@@ -59,8 +70,10 @@ export function useCesium(): CesiumHook {
         throw new Error('Cesium container not found after waiting');
       }
 
-      // Clear container
-      container.innerHTML = '';
+      // Clear container safely
+      while (container.firstChild) {
+        container.removeChild(container.firstChild);
+      }
 
       console.log('Creating Cesium viewer...');
 

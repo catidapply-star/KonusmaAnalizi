@@ -1,6 +1,39 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, Component } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+
+class ErrorBoundary extends Component<{children: React.ReactNode}, {hasError: boolean}> {
+  constructor(props: {children: React.ReactNode}) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError(_: Error) {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: Error, errorInfo: any) {
+    console.error('Cesium viewer error:', error, errorInfo);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="text-center py-8">
+          <div className="text-red-500 mb-2">
+            <i className="fas fa-exclamation-triangle text-2xl"></i>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            3D görünüm yüklenirken hata oluştu.<br />
+            Sayfa yenilemeyi deneyin.
+          </p>
+        </div>
+      );
+    }
+
+    return this.props.children;
+  }
+}
 
 interface CesiumViewerProps {
   width: number;
@@ -22,7 +55,8 @@ export function CesiumViewer({ width, height, isLoading, isRecording, coordinate
   }, [width, height]);
 
   return (
-    <Card className="shadow-lg h-full min-h-[600px]">
+    <ErrorBoundary FallbackComponent={ErrorFallback}>
+      <Card className="shadow-lg h-full min-h-[600px]">
       {/* Viewer Header */}
       <div className="flex items-center justify-between p-4 border-b border-border">
         <div className="flex items-center space-x-3">
@@ -109,5 +143,6 @@ export function CesiumViewer({ width, height, isLoading, isRecording, coordinate
         </div>
       </div>
     </Card>
+    </ErrorBoundary>
   );
 }

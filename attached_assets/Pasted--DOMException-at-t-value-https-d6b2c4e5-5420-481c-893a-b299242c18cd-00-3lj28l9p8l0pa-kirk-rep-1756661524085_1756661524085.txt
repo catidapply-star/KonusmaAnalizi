@@ -1,0 +1,31 @@
+
+DOMException {}
+
+at t.value (https://d6b2c4e5-5420-481c-893a-b299242c18cd-00-3lj28l9p8l0pa.kirk.replit.dev/__replco/static/devtools/eruda/3.2.3/eruda.js:2:17465)
+at new t (https://d6b2c4e5-5420-481c-893a-b299242c18cd-00-3lj28l9p8l0pa.kirk.replit.dev/__replco/static/devtools/eruda/3.2.3/eruda.js:2:12630)
+at t.value (https://d6b2c4e5-5420-481c-893a-b299242c18cd-00-3lj28l9p8l0pa.kirk.replit.dev/__replco/static/devtools/eruda/3.2.3/eruda.js:2:32766)
+at https://d6b2c4e5-5420-481c-893a-b299242c18cd-00-3lj28l9p8l0pa.kirk.replit.dev/__replco/static/devtools/eruda/3.2.3/eruda.js:2:34400
+The above error occurred in the <div> component:
+
+    at div
+    at div
+    at div
+    at div
+    at _c (https://d6b2c4e5-5420-481c-893a-b299242c18cd-00-3lj28l9p8l0pa.kirk.replit.dev/src/components/ui/card.tsx:20:11)
+    at CesiumViewer (https://d6b2c4e5-5420-481c-893a-b299242c18cd-00-3lj28l9p8l0pa.kirk.replit.dev/src/components/cesium-viewer.tsx:21:32)
+    at div
+    at div
+    at div
+    at div
+    at Home (https://d6b2c4e5-5420-481c-893a-b299242c18cd-00-3lj28l9p8l0pa.kirk.replit.dev/src/pages/home.tsx:28:21)
+    at Route (https://d6b2c4e5-5420-481c-893a-b299242c18cd-00-3lj28l9p8l0pa.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=dfad917f:323:16)
+    at Switch (https://d6b2c4e5-5420-481c-893a-b299242c18cd-00-3lj28l9p8l0pa.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=dfad917f:379:17)
+    at Router
+    at Provider (https://d6b2c4e5-5420-481c-893a-b299242c18cd-00-3lj28l9p8l0pa.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-Z2I4TYOS.js?v=dfad917f:22:15)
+    at TooltipProvider (https://d6b2c4e5-5420-481c-893a-b299242c18cd-00-3lj28l9p8l0pa.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-tooltip.js?v=dfad917f:54:5)
+    at QueryClientProvider (https://d6b2c4e5-5420-481c-893a-b299242c18cd-00-3lj28l9p8l0pa.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@tanstack_react-query.js?v=dfad917f:2805:3)
+    at App
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+DOMException {}
