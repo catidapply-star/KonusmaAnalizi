@@ -1,0 +1,631 @@
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Arazi Tanıtım Videosu - Terrain Video Maker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                borderRadius: {
+                    lg: "var(--radius)",
+                    md: "calc(var(--radius) - 2px)",
+                    sm: "calc(var(--radius) - 4px)",
+                },
+                colors: {
+                    background: "var(--background)",
+                    foreground: "var(--foreground)",
+                    card: {
+                        DEFAULT: "var(--card)",
+                        foreground: "var(--card-foreground)",
+                    },
+                    popover: {
+                        DEFAULT: "var(--popover)",
+                        foreground: "var(--popover-foreground)",
+                    },
+                    primary: {
+                        DEFAULT: "var(--primary)",
+                        foreground: "var(--primary-foreground)",
+                    },
+                    secondary: {
+                        DEFAULT: "var(--secondary)",
+                        foreground: "var(--secondary-foreground)",
+                    },
+                    muted: {
+                        DEFAULT: "var(--muted)",
+                        foreground: "var(--muted-foreground)",
+                    },
+                    accent: {
+                        DEFAULT: "var(--accent)",
+                        foreground: "var(--accent-foreground)",
+                    },
+                    destructive: {
+                        DEFAULT: "var(--destructive)",
+                        foreground: "var(--destructive-foreground)",
+                    },
+                    border: "var(--border)",
+                    input: "var(--input)",
+                    ring: "var(--ring)",
+                }
+            }
+        }
+    };
+    </script>
+    <style>
+        :root {
+            --radius: 0.75rem;
+            --background: hsl(220 27% 6%);
+            --foreground: hsl(220 9% 90%);
+            --card: hsl(220 15% 9%);
+            --card-foreground: hsl(220 9% 90%);
+            --popover: hsl(220 15% 9%);
+            --popover-foreground: hsl(220 9% 90%);
+            --primary: hsl(213 94% 68%);
+            --primary-foreground: hsl(220 27% 6%);
+            --secondary: hsl(220 15% 15%);
+            --secondary-foreground: hsl(220 9% 90%);
+            --muted: hsl(220 15% 15%);
+            --muted-foreground: hsl(220 9% 58%);
+            --accent: hsl(213 94% 68%);
+            --accent-foreground: hsl(220 27% 6%);
+            --destructive: hsl(0 84% 60%);
+            --destructive-foreground: hsl(220 9% 90%);
+            --border: hsl(220 15% 15%);
+            --input: hsl(220 15% 12%);
+            --ring: hsl(213 94% 68%);
+        }
+
+        * {
+            border-color: hsl(var(--border));
+        }
+
+        body {
+            background-color: hsl(var(--background));
+            color: hsl(var(--foreground));
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+        }
+
+        .cesium-viewer {
+            border-radius: 1rem;
+            overflow: hidden;
+        }
+
+        .recording-indicator {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .gradient-border {
+            background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%);
+            padding: 2px;
+            border-radius: 0.75rem;
+        }
+
+        .gradient-border > * {
+            background: hsl(var(--card));
+            border-radius: calc(0.75rem - 2px);
+        }
+
+        .progress-bar {
+            transition: width 0.3s ease;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="min-h-screen">
+    <!-- @COMPONENT: Header -->
+    <header class="border-b border-border bg-card/50 backdrop-blur-sm sticky top-0 z-50">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-primary to-accent rounded-lg flex items-center justify-center">
+                        <i class="fas fa-globe text-primary-foreground text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-foreground">Terrain Video Maker</h1>
+                        <p class="text-sm text-muted-foreground">3D Arazi Tanıtım Videosu Üretici</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <div class="px-3 py-1 bg-muted rounded-full text-xs text-muted-foreground">
+                        <span data-mock="true">CesiumJS v1.118.0</span>
+                    </div>
+                    <button class="p-2 hover:bg-muted rounded-lg transition-colors">
+                        <i class="fas fa-question-circle text-muted-foreground"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+    <!-- @END_COMPONENT: Header -->
+
+    <!-- @COMPONENT: MainLayout -->
+    <div class="container mx-auto px-6 py-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 h-[calc(100vh-120px)]">
+            
+            <!-- @COMPONENT: ControlPanel -->
+            <div class="lg:col-span-4 space-y-6">
+                <div class="bg-card rounded-lg border border-border p-6 shadow-lg">
+                    <div class="flex items-center space-x-2 mb-6">
+                        <i class="fas fa-sliders-h text-primary"></i>
+                        <h2 class="text-lg font-semibold text-foreground">Parametreler</h2>
+                    </div>
+
+                    <!-- Location Settings -->
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-muted-foreground mb-2">Koordinatlar</label>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs text-muted-foreground mb-1">Enlem (Lat)</label>
+                                    <input 
+                                        type="number" 
+                                        step="0.000001" 
+                                        value="41.0082" 
+                                        data-bind="lat"
+                                        class="w-full px-3 py-2 bg-input border border-border rounded-md text-foreground text-sm focus:ring-2 focus:ring-ring focus:border-transparent"
+                                        placeholder="41.0082"
+                                    />
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-muted-foreground mb-1">Boylam (Lon)</label>
+                                    <input 
+                                        type="number" 
+                                        step="0.000001" 
+                                        value="28.9784" 
+                                        data-bind="lon"
+                                        class="w-full px-3 py-2 bg-input border border-border rounded-md text-foreground text-sm focus:ring-2 focus:ring-ring focus:border-transparent"
+                                        placeholder="28.9784"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Camera Settings -->
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs text-muted-foreground mb-1">Mesafe (m)</label>
+                                <input 
+                                    type="number" 
+                                    value="1200" 
+                                    data-bind="range"
+                                    class="w-full px-3 py-2 bg-input border border-border rounded-md text-foreground text-sm focus:ring-2 focus:ring-ring focus:border-transparent"
+                                />
+                            </div>
+                            <div>
+                                <label class="block text-xs text-muted-foreground mb-1">Tilt (°)</label>
+                                <input 
+                                    type="number" 
+                                    value="-30" 
+                                    data-bind="pitchDeg"
+                                    class="w-full px-3 py-2 bg-input border border-border rounded-md text-foreground text-sm focus:ring-2 focus:ring-ring focus:border-transparent"
+                                />
+                            </div>
+                        </div>
+
+                        <!-- Video Settings -->
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs text-muted-foreground mb-1">Süre (sn)</label>
+                                <input 
+                                    type="number" 
+                                    value="12" 
+                                    data-bind="duration"
+                                    class="w-full px-3 py-2 bg-input border border-border rounded-md text-foreground text-sm focus:ring-2 focus:ring-ring focus:border-transparent"
+                                />
+                            </div>
+                            <div>
+                                <label class="block text-xs text-muted-foreground mb-1">FPS</label>
+                                <select data-bind="fps" class="w-full px-3 py-2 bg-input border border-border rounded-md text-foreground text-sm focus:ring-2 focus:ring-ring focus:border-transparent">
+                                    <option value="24">24</option>
+                                    <option value="30" selected>30</option>
+                                    <option value="60">60</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Resolution Settings -->
+                        <div>
+                            <label class="block text-xs text-muted-foreground mb-1">Çözünürlük</label>
+                            <select data-bind="resolution" class="w-full px-3 py-2 bg-input border border-border rounded-md text-foreground text-sm focus:ring-2 focus:ring-ring focus:border-transparent">
+                                <option value="1920x1080" selected>1920×1080 (Full HD)</option>
+                                <option value="1280x720">1280×720 (HD)</option>
+                                <option value="3840x2160">3840×2160 (4K)</option>
+                            </select>
+                        </div>
+
+                        <!-- Title Input -->
+                        <div>
+                            <label class="block text-xs text-muted-foreground mb-1">Video Başlığı</label>
+                            <input 
+                                type="text" 
+                                value="Satılık Arazi — Örnek Başlık" 
+                                data-bind="title"
+                                class="w-full px-3 py-2 bg-input border border-border rounded-md text-foreground text-sm focus:ring-2 focus:ring-ring focus:border-transparent"
+                                placeholder="Video başlığını girin..."
+                            />
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="space-y-3 mt-6">
+                        <button 
+                            id="recordBtn"
+                            data-event="click:startRecording"
+                            class="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-medium py-3 px-4 rounded-lg transition-colors flex items-center justify-center space-x-2"
+                        >
+                            <i class="fas fa-video"></i>
+                            <span data-mock="true">Kaydı Başlat</span>
+                        </button>
+
+                        <button 
+                            id="convertBtn"
+                            data-event="click:convertToMp4"
+                            disabled
+                            class="w-full bg-secondary hover:bg-secondary/90 text-secondary-foreground font-medium py-3 px-4 rounded-lg transition-colors flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            <i class="fas fa-magic"></i>
+                            <span data-mock="true">MP4'e Çevir</span>
+                        </button>
+                    </div>
+
+                    <!-- Recording Status -->
+                    <div id="recordingStatus" class="hidden mt-4 p-3 bg-destructive/10 border border-destructive/20 rounded-lg">
+                        <div class="flex items-center space-x-2">
+                            <div class="w-2 h-2 bg-destructive rounded-full recording-indicator"></div>
+                            <span class="text-sm text-destructive font-medium">Kayıt alınıyor...</span>
+                        </div>
+                        <div class="mt-2">
+                            <div class="w-full bg-muted rounded-full h-1.5">
+                                <div class="bg-destructive h-1.5 rounded-full progress-bar" style="width: 45%"></div>
+                            </div>
+                            <div class="flex justify-between text-xs text-muted-foreground mt-1">
+                                <span data-mock="true">5.4s</span>
+                                <span data-mock="true">12s</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- @COMPONENT: VideoPreview -->
+                <div class="bg-card rounded-lg border border-border p-6 shadow-lg">
+                    <div class="flex items-center space-x-2 mb-4">
+                        <i class="fas fa-film text-primary"></i>
+                        <h3 class="text-lg font-semibold text-foreground">Video Önizleme</h3>
+                    </div>
+
+                    <!-- WebM Preview -->
+                    <div id="webmPreview" class="hidden">
+                        <div class="mb-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-medium text-foreground">WebM Dosyası</span>
+                                <span class="px-2 py-1 bg-primary/10 text-primary text-xs rounded-full">Ham Video</span>
+                            </div>
+                        </div>
+                        <div class="gradient-border">
+                            <div class="p-1">
+                                <video 
+                                    controls 
+                                    class="w-full rounded-md"
+                                    data-mock="true"
+                                    poster="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIwIiBoZWlnaHQ9IjE4MCIgdmlld0JveD0iMCAwIDMyMCAxODAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjMyMCIgaGVpZ2h0PSIxODAiIGZpbGw9IiMxZjI5MzciLz48L3N2Zz4="
+                                >
+                                    <!-- Video will be loaded here -->
+                                </video>
+                            </div>
+                        </div>
+                        <div class="mt-3 flex space-x-2">
+                            <button class="flex-1 bg-muted hover:bg-muted/80 text-muted-foreground py-2 px-3 rounded-md text-sm transition-colors">
+                                <i class="fas fa-download mr-2"></i>WebM İndir
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- MP4 Preview -->
+                    <div id="mp4Preview" class="hidden mt-4">
+                        <div class="mb-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-medium text-foreground">MP4 Dosyası</span>
+                                <span class="px-2 py-1 bg-accent/10 text-accent text-xs rounded-full">Başlık Eklenmiş</span>
+                            </div>
+                        </div>
+                        <div class="gradient-border">
+                            <div class="p-1">
+                                <video 
+                                    controls 
+                                    class="w-full rounded-md"
+                                    data-mock="true"
+                                    poster="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIwIiBoZWlnaHQ9IjE4MCIgdmlld0JveD0iMCAwIDMyMCAxODAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjMyMCIgaGVpZ2h0PSIxODAiIGZpbGw9IiMxZjI5MzciLz48dGV4dCB4PSIxNjAiIHk9IjkwIiBmaWxsPSIjZTVlN2ViIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE0Ij5TYXTEsWzEsWsgQXJhemkgVmlkZW9zdTwvdGV4dD48L3N2Zz4="
+                                >
+                                    <!-- MP4 video will be loaded here -->
+                                </video>
+                            </div>
+                        </div>
+                        <div class="mt-3 flex space-x-2">
+                            <button class="flex-1 bg-primary hover:bg-primary/90 text-primary-foreground py-2 px-3 rounded-md text-sm transition-colors">
+                                <i class="fas fa-download mr-2"></i>MP4 İndir
+                            </button>
+                            <button class="px-3 py-2 bg-muted hover:bg-muted/80 text-muted-foreground rounded-md text-sm transition-colors">
+                                <i class="fas fa-share-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Empty State -->
+                    <div id="emptyPreview" class="text-center py-8">
+                        <i class="fas fa-video text-4xl text-muted-foreground mb-3"></i>
+                        <p class="text-muted-foreground text-sm">
+                            Henüz video oluşturulmadı.<br>
+                            Koordinatları ayarlayıp kaydı başlatın.
+                        </p>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: VideoPreview -->
+            </div>
+            <!-- @END_COMPONENT: ControlPanel -->
+
+            <!-- @COMPONENT: ViewerArea -->
+            <div class="lg:col-span-8">
+                <div class="bg-card rounded-lg border border-border shadow-lg h-full min-h-[600px]">
+                    <!-- Viewer Header -->
+                    <div class="flex items-center justify-between p-4 border-b border-border">
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-globe-americas text-primary"></i>
+                            <div>
+                                <h3 class="font-medium text-foreground">3D Terrain Viewer</h3>
+                                <p class="text-xs text-muted-foreground">CesiumJS ile desteklenen gerçek zamanlı 3D görünüm</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <!-- Cesium Loading Indicator -->
+                            <div id="cesiumLoading" class="flex items-center space-x-2 text-muted-foreground">
+                                <div class="animate-spin w-4 h-4 border-2 border-muted-foreground border-t-transparent rounded-full"></div>
+                                <span class="text-sm">Cesium yükleniyor...</span>
+                            </div>
+                            
+                            <!-- Terrain Toggle -->
+                            <div class="hidden" id="terrainControls">
+                                <button class="p-2 hover:bg-muted rounded-md transition-colors" title="Terrain Görünümü">
+                                    <i class="fas fa-mountain text-muted-foreground"></i>
+                                </button>
+                                <button class="p-2 hover:bg-muted rounded-md transition-colors" title="Tam Ekran">
+                                    <i class="fas fa-expand text-muted-foreground"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3D Viewer Container -->
+                    <div class="relative p-4 h-[calc(100%-80px)]">
+                        <div 
+                            id="cesiumContainer" 
+                            class="w-full h-full bg-gradient-to-br from-blue-900/20 to-purple-900/20 rounded-lg flex items-center justify-center relative overflow-hidden"
+                            data-implementation="CesiumJS 3D viewer will be rendered here"
+                        >
+                            <!-- Loading State -->
+                            <div id="cesiumLoadingState" class="text-center">
+                                <div class="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+                                <p class="text-foreground font-medium mb-2">3D Görünüm Yükleniyor</p>
+                                <p class="text-sm text-muted-foreground">Cesium ve terrain verileri hazırlanıyor...</p>
+                            </div>
+
+                            <!-- Mock 3D View (for demonstration) -->
+                            <div id="mockViewer" class="hidden absolute inset-0 bg-gradient-to-b from-blue-400 to-green-600 rounded-lg">
+                                <!-- Simulated terrain and camera controls would go here -->
+                                <div class="absolute top-4 left-4 bg-black/50 text-white px-3 py-2 rounded-lg text-sm">
+                                    <div class="flex items-center space-x-2">
+                                        <i class="fas fa-map-marker-alt text-red-400"></i>
+                                        <span data-bind="coordinates">41.0082°N, 28.9784°E</span>
+                                    </div>
+                                    <div class="text-xs opacity-75 mt-1">
+                                        <span data-bind="altitude">Yükseklik: 1,200m</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="absolute top-4 right-4 space-y-2">
+                                    <button class="block w-10 h-10 bg-black/50 text-white rounded-lg hover:bg-black/70 transition-colors">
+                                        <i class="fas fa-plus text-sm"></i>
+                                    </button>
+                                    <button class="block w-10 h-10 bg-black/50 text-white rounded-lg hover:bg-black/70 transition-colors">
+                                        <i class="fas fa-minus text-sm"></i>
+                                    </button>
+                                </div>
+
+                                <!-- Camera Path Indicator -->
+                                <div class="absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-black/50 text-white px-4 py-2 rounded-lg text-sm">
+                                    <div class="flex items-center space-x-2">
+                                        <i class="fas fa-video text-primary"></i>
+                                        <span>360° Orbital Path</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Recording Overlay -->
+                            <div id="recordingOverlay" class="hidden absolute inset-0 bg-black/20 flex items-center justify-center">
+                                <div class="bg-black/80 text-white px-6 py-4 rounded-lg text-center">
+                                    <div class="flex items-center space-x-3 mb-2">
+                                        <div class="w-3 h-3 bg-red-500 rounded-full recording-indicator"></div>
+                                        <span class="font-medium">Kayıt Alınıyor</span>
+                                    </div>
+                                    <div class="text-sm opacity-75">
+                                        Kamera 360° döndürülüyor...
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Status Bar -->
+                        <div class="absolute bottom-0 left-0 right-0 bg-black/80 text-white px-4 py-2 rounded-b-lg">
+                            <div class="flex items-center justify-between text-sm">
+                                <div class="flex items-center space-x-4">
+                                    <span class="flex items-center space-x-1">
+                                        <i class="fas fa-layer-group text-xs"></i>
+                                        <span data-mock="true">OpenStreetMap</span>
+                                    </span>
+                                    <span class="flex items-center space-x-1">
+                                        <i class="fas fa-mountain text-xs"></i>
+                                        <span data-mock="true">World Terrain</span>
+                                    </span>
+                                </div>
+                                <div class="flex items-center space-x-4">
+                                    <span data-bind="fps_display" data-mock="true">30 FPS</span>
+                                    <span data-bind="resolution_display" data-mock="true">1920×1080</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: ViewerArea -->
+
+        </div>
+    </div>
+    <!-- @END_COMPONENT: MainLayout -->
+
+    <!-- @COMPONENT: ToastNotifications -->
+    <div id="notifications" class="fixed top-4 right-4 z-50 space-y-2">
+        <!-- Toast notifications will appear here -->
+    </div>
+    <!-- @END_COMPONENT: ToastNotifications -->
+
+    <script>
+        // TODO: Implement CesiumJS integration, MediaRecorder API, and video processing
+        (function() {
+            // Mock functionality for demonstration
+            let isRecording = false;
+            let hasWebM = false;
+            let hasMp4 = false;
+
+            const recordBtn = document.getElementById('recordBtn');
+            const convertBtn = document.getElementById('convertBtn');
+            const recordingStatus = document.getElementById('recordingStatus');
+            const webmPreview = document.getElementById('webmPreview');
+            const mp4Preview = document.getElementById('mp4Preview');
+            const emptyPreview = document.getElementById('emptyPreview');
+            const cesiumLoading = document.getElementById('cesiumLoading');
+            const terrainControls = document.getElementById('terrainControls');
+            const cesiumLoadingState = document.getElementById('cesiumLoadingState');
+            const mockViewer = document.getElementById('mockViewer');
+            const recordingOverlay = document.getElementById('recordingOverlay');
+
+            // Simulate Cesium loading
+            setTimeout(() => {
+                cesiumLoading.classList.add('hidden');
+                terrainControls.classList.remove('hidden');
+                cesiumLoadingState.classList.add('hidden');
+                mockViewer.classList.remove('hidden');
+            }, 2000);
+
+            recordBtn.addEventListener('click', function() {
+                if (!isRecording) {
+                    startRecording();
+                } else {
+                    stopRecording();
+                }
+            });
+
+            convertBtn.addEventListener('click', function() {
+                convertToMp4();
+            });
+
+            function startRecording() {
+                isRecording = true;
+                recordBtn.innerHTML = '<i class="fas fa-stop"></i><span>Kaydı Durdur</span>';
+                recordBtn.classList.remove('bg-primary', 'hover:bg-primary/90');
+                recordBtn.classList.add('bg-destructive', 'hover:bg-destructive/90');
+                recordingStatus.classList.remove('hidden');
+                recordingOverlay.classList.remove('hidden');
+
+                // Simulate recording progress
+                let progress = 0;
+                const duration = 12; // seconds
+                const interval = setInterval(() => {
+                    progress += 0.1;
+                    const percentage = (progress / duration) * 100;
+                    const progressBar = document.querySelector('.progress-bar');
+                    if (progressBar) {
+                        progressBar.style.width = percentage + '%';
+                    }
+
+                    if (progress >= duration) {
+                        clearInterval(interval);
+                        stopRecording();
+                    }
+                }, 100);
+            }
+
+            function stopRecording() {
+                isRecording = false;
+                hasWebM = true;
+                recordBtn.innerHTML = '<i class="fas fa-video"></i><span>Kaydı Başlat</span>';
+                recordBtn.classList.remove('bg-destructive', 'hover:bg-destructive/90');
+                recordBtn.classList.add('bg-primary', 'hover:bg-primary/90');
+                recordingStatus.classList.add('hidden');
+                recordingOverlay.classList.add('hidden');
+                convertBtn.disabled = false;
+                convertBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+
+                // Show WebM preview
+                emptyPreview.classList.add('hidden');
+                webmPreview.classList.remove('hidden');
+
+                showNotification('WebM video başarıyla oluşturuldu!', 'success');
+            }
+
+            function convertToMp4() {
+                convertBtn.disabled = true;
+                convertBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Çevriliyor...</span>';
+
+                // Simulate conversion process
+                setTimeout(() => {
+                    hasMp4 = true;
+                    convertBtn.disabled = false;
+                    convertBtn.innerHTML = '<i class="fas fa-magic"></i><span>MP4\'e Çevir</span>';
+                    mp4Preview.classList.remove('hidden');
+                    showNotification('MP4 video başarıyla oluşturuldu!', 'success');
+                }, 3000);
+            }
+
+            function showNotification(message, type = 'info') {
+                const notification = document.createElement('div');
+                const icon = type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle';
+                const color = type === 'success' ? 'bg-green-500' : type === 'error' ? 'bg-red-500' : 'bg-blue-500';
+                
+                notification.className = `${color} text-white px-4 py-3 rounded-lg shadow-lg flex items-center space-x-2 transform translate-x-full transition-transform duration-300`;
+                notification.innerHTML = `
+                    <i class="fas fa-${icon}"></i>
+                    <span class="text-sm">${message}</span>
+                `;
+                
+                document.getElementById('notifications').appendChild(notification);
+                
+                // Animate in
+                setTimeout(() => {
+                    notification.classList.remove('translate-x-full');
+                }, 100);
+                
+                // Remove after 3 seconds
+                setTimeout(() => {
+                    notification.classList.add('translate-x-full');
+                    setTimeout(() => {
+                        notification.remove();
+                    }, 300);
+                }, 3000);
+            }
+
+            // Handle coordinate input updates
+            document.querySelectorAll('input[data-bind]').forEach(input => {
+                input.addEventListener('input', function() {
+                    // TODO: Update Cesium camera position based on new coordinates
+                    console.log('Updated:', this.getAttribute('data-bind'), this.value);
+                });
+            });
+        })();
+    </script>
+</body>
+</html>
